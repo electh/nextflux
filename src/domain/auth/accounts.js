@@ -25,6 +25,13 @@ export function isAuthenticated(auth) {
   );
 }
 
+export function basicAuthorization(username, password) {
+  const bytes = new TextEncoder().encode(`${username}:${password}`);
+  const credentials = Array.from(bytes, (byte) => String.fromCharCode(byte))
+    .join("");
+  return `Basic ${btoa(credentials)}`;
+}
+
 export function getActiveAccount(state) {
   return (
     state?.accounts.find(({ id }) => id === state.activeAccountId) || emptyAuth

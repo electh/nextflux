@@ -3,6 +3,7 @@ import { atom, computed } from "nanostores";
 import { normalizeServerUrl } from "../lib/url.js";
 import { reportError } from "../lib/errors.js";
 import {
+  basicAuthorization,
   emptyAccounts,
   getActiveAccount,
   isAuthenticated,
@@ -73,7 +74,7 @@ export async function login(serverUrl, username, password, token) {
     const normalizedServerUrl = normalizeServerUrl(serverUrl);
     const headers = token
       ? { "X-Auth-Token": token }
-      : { Authorization: "Basic " + btoa(`${username}:${password}`) };
+      : { Authorization: basicAuthorization(username, password) };
     const response = await fetch(`${normalizedServerUrl}/v1/me`, { headers });
     if (!response.ok) {
       throw new Error(

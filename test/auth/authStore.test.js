@@ -186,14 +186,15 @@ test("logout deletes only the active account cache and sync metadata", async () 
 
 test("logging into the current account again returns home without adding a duplicate", async () => {
   const f = await fixture({ auth: JSON.stringify({ ...auth, token: "" }) });
+  const password = "密码🔑";
   globalThis.fetch = async (_url, options) => {
     assert.equal(
       options.headers.Authorization,
-      `Basic ${btoa("alice:secret")}`,
+      "Basic YWxpY2U65a+G56CB8J+UkQ==",
     );
     return { ok: true, json: async () => ({ id: 1, username: "alice" }) };
   };
-  await f.login(auth.serverUrl, auth.username, auth.password, "");
+  await f.login(auth.serverUrl, auth.username, password, "");
   assert.equal(f.accountsState.get().accounts.length, 1);
   assert.equal(f.authState.get().databaseName, "minifluxReader");
   assert.deepEqual(f.locations, ["/"]);
@@ -304,7 +305,12 @@ for (const deleteMode of ["error", "blocked"]) {
 }
 
 test("authentication expiry clears credentials, retains account and cache, and can reauthenticate", async () => {
-  const f = await fixture({ auth: JSON.stringify(auth), lastSyncTime: "keep" });
+  const f = await fixture({
+    auth: JSON.stringify(auth),
+    lastSyncTime: "keep",
+    settings: "preferences",
+    theme: "dark",
+  });
   let stops = 0;
   f.events.addEventListener("nextflux:logout", () => stops++);
   const original = f.authState.get();
@@ -317,6 +323,8 @@ test("authentication expiry clears credentials, retains account and cache, and c
   assert.equal(expired.id, original.id);
   assert.equal(expired.databaseName, original.databaseName);
   assert.equal(f.storage.lastSyncTime, "keep");
+  assert.equal(f.storage.settings, "preferences");
+  assert.equal(f.storage.theme, "dark");
   assert.deepEqual(f.deletedDatabases, []);
   assert.deepEqual(f.locations, ["/login"]);
 

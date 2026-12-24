@@ -4,6 +4,7 @@ import "m3-ripple/ripple.css";
 import { lazy, Suspense, useEffect } from "react";
 import { SidebarProvider } from "@/components/ui/sidebar.jsx";
 import { authState } from "@/stores/authStore.js";
+import { isAuthenticated } from "@/domain/auth/accounts.js";
 import { startAutoSync, stopAutoSync } from "@/stores/syncStore.js";
 import { settingsState } from "@/stores/settingsStore.js";
 import { useStore } from "@nanostores/react";
@@ -31,8 +32,7 @@ function AppEffects() {
   const { syncInterval } = useStore(settingsState);
   useEffect(() => {
     // 检查认证状态并启动自动同步
-    const auth = authState.get();
-    if (auth.username) {
+    if (isAuthenticated(authState.get())) {
       startAutoSync();
     }
     return stopAutoSync;

@@ -1,6 +1,7 @@
 import axios from "axios";
 import { toast } from "sonner";
 import { authState, sessionAccount, expireSession } from "@/stores/authStore";
+import { basicAuthorization } from "@/domain/auth/accounts.js";
 import { reportError } from "@/lib/errors.js";
 import i18n from "@/i18n/index.js";
 
@@ -11,7 +12,7 @@ function getAuthHeaders(auth) {
 
   if (auth?.username && auth?.password) {
     return {
-      Authorization: `Basic ${btoa(`${auth.username}:${auth.password}`)}`,
+      Authorization: basicAuthorization(auth.username, auth.password),
     };
   }
 
